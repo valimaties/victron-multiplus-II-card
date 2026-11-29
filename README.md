@@ -106,7 +106,7 @@ entities:                         # the ids of your own sensors
   alarm_overload: sensor.multiplus_ii_overload_alarm   # alarms are optional
 ```
 
-Once the card is on the dashboard, administrators see a small gear icon at the top left of the panel, above the model name. It opens the editor of the card. The icon works on dashboards that are edited from the interface, not on YAML dashboards.
+Once the card is on the dashboard, administrators see a small gear icon at the top left of the panel, above the model name. It opens the editor of the card, also when the card sits inside another card (a stack, for example): then the editor opens in its own dialog and **Save** writes the change back into the dashboard. The icon works on dashboards that are edited from the interface, not on YAML dashboards.
 
 ## 💡 Only the LEDs
 

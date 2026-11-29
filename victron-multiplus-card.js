@@ -79,7 +79,7 @@ const I18N = {
     "ed.alarms": "Alarme (opțional)",
     "e.alGrid": "Alarmă: rețea pierdută", "e.alDcI": "Alarmă: curent DC mare", "e.alDcV": "Alarmă: tensiune DC mare", "e.alHiT": "Alarmă: temperatură mare", "e.alLow": "Alarmă: baterie slabă", "e.alOver": "Alarmă: supraîncărcare", "e.alPhase": "Alarmă: rotația fazelor", "e.alRipple": "Alarmă: ripple", "e.alTsens": "Alarmă: senzor de temperatură", "e.alVsens": "Alarmă: voltage sense",
     "ed.layout": "Aspect", "ed.l.full": "Panou complet", "ed.l.leds": "Doar fereastra neagră cu LED-uri",
-    "set.title": "Setările cardului", "set.nostorage": "Acest dashboard se editează în YAML: modifică cardul acolo.", "set.nowhere": "Editorul cardului nu poate fi deschis de aici.",
+    "set.title": "Setările cardului", "set.save": "Salvează", "set.cancel": "Renunță", "set.saved": "Salvat", "set.saveerr": "Nu s-a putut salva: {e}", "set.nostorage": "Acest dashboard se editează în YAML: modifică cardul acolo.", "set.nowhere": "Editorul cardului nu poate fi deschis de aici.",
     "ed.detect": "🔍 Detectează entitățile", "ed.hint": "Alege senzorii LED (stări off / on / blinking / blinking_inverted sau numere 0-3). Detectarea caută după nume și după opțiunile senzorului.", "ed.found": "{n} entități completate automat – verifică-le.", "ed.none": "Nu am găsit entități noi.",
     "ed.title": "Titlu (opțional)", "ed.language": "Limbă", "ed.auto": "Automat (limba din Home Assistant)", "ed.blink": "Faza de clipire (secunde)", "ed.model": "Nume model", "ed.type": "Cod tip (ex. 48/6k5/100-50)", "ed.acv": "Tensiune invertor (V)", "ed.specs": "Linia de specificații (text liber)", "ed.note": "Linia de notă (text liber)", "ed.entities": "Entități",
     "e.ledMains": "LED „mains on”", "e.ledBulk": "LED „bulk”", "e.ledAbs": "LED „absorption”", "e.ledFloat": "LED „float”", "e.ledInv": "LED „inverter on”", "e.ledOver": "LED „overload”", "e.ledLow": "LED „low battery”", "e.ledTemp": "LED „temperature”", "e.vebusErr": "Cod eroare VE.Bus (opțional)",
@@ -127,7 +127,7 @@ const I18N = {
     "ed.alarms": "Alarms (optional)",
     "e.alGrid": "Alarm: grid lost", "e.alDcI": "Alarm: high DC current", "e.alDcV": "Alarm: high DC voltage", "e.alHiT": "Alarm: high temperature", "e.alLow": "Alarm: low battery", "e.alOver": "Alarm: overload", "e.alPhase": "Alarm: phase rotation", "e.alRipple": "Alarm: ripple", "e.alTsens": "Alarm: temperature sensor", "e.alVsens": "Alarm: voltage sense",
     "ed.layout": "Layout", "ed.l.full": "Full panel", "ed.l.leds": "Only the black LED window",
-    "set.title": "Card settings", "set.nostorage": "This dashboard is edited in YAML: change the card there.", "set.nowhere": "The card editor cannot be opened from here.",
+    "set.title": "Card settings", "set.save": "Save", "set.cancel": "Cancel", "set.saved": "Saved", "set.saveerr": "Could not save: {e}", "set.nostorage": "This dashboard is edited in YAML: change the card there.", "set.nowhere": "The card editor cannot be opened from here.",
     "ed.detect": "🔍 Detect entities", "ed.hint": "Choose the LED sensors (states off / on / blinking / blinking_inverted, or numbers 0-3). Detection searches by name and by the sensor options.", "ed.found": "{n} entities filled in automatically – please check them.", "ed.none": "No new entities found.",
     "ed.title": "Title (optional)", "ed.language": "Language", "ed.auto": "Automatic (Home Assistant language)", "ed.blink": "Blink phase (seconds)", "ed.model": "Model name", "ed.type": "Type code (e.g. 48/6k5/100-50)", "ed.acv": "Inverter voltage (V)", "ed.specs": "Specifications line (free text)", "ed.note": "Note line (free text)", "ed.entities": "Entities",
     "e.ledMains": "“mains on” LED", "e.ledBulk": "“bulk” LED", "e.ledAbs": "“absorption” LED", "e.ledFloat": "“float” LED", "e.ledInv": "“inverter on” LED", "e.ledOver": "“overload” LED", "e.ledLow": "“low battery” LED", "e.ledTemp": "“temperature” LED", "e.vebusErr": "VE.Bus error code (optional)",
@@ -252,21 +252,44 @@ class VictronMultiplusCard extends HTMLElement {
     const g = this._r && this._r.querySelector("[data-gear]"); if (!g) return;
     g.hidden = !(this._hass && this._hass.user && this._hass.user.is_admin) || !!this._preview; g.title = tr(langOf(this._hass, this._cfg), "set.title");
   }
-  // Opens the visual editor of this card: Home Assistant has no public call for it, so the card finds its own place in the dashboard configuration (view, section, card) and fires the event the edit button of Home Assistant fires ("ll-edit-card").
+  // Opens the visual editor of this card. Home Assistant has no public call for it, so the card finds its own place in the dashboard configuration (view, section, card, and inside other cards).
+  // Directly on the dashboard: the editor dialog of Home Assistant opens, with the event its own edit button fires ("ll-edit-card").
+  // Inside another card (a stack, the energy card) Home Assistant can only open the outer card, so this card opens its own editor in a dialog and writes the result back into the dashboard configuration.
   _openEditor() {
-    const lang = langOf(this._hass, this._cfg), note = (m) => this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: tr(lang, m) }, bubbles: true, composed: true }));
+    const lang = langOf(this._hass, this._cfg), note = (m, p) => this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: tr(lang, m, p) }, bubbles: true, composed: true }));
     let n = this, view = null; while (n) { if (n.localName === "hui-view") { view = n; break; } n = n.parentNode || n.host; }
     const lv = view && view.lovelace, v = lv && lv.config && lv.config.views && lv.config.views[view.index]; if (!v) return note("set.nowhere");
     if (lv.mode && lv.mode !== "storage") return note("set.nostorage");
     const raw = this._raw || {}, js = JSON.stringify, vi = view.index,
       // the parent may add keys of its own to the stored configuration (column, grid_options...) or take some away before the card gets it, so the stored card only has to contain what this card received (or have the same type and entities)
       same = (c) => !!c && typeof c === "object" && !!raw.type && (Object.keys(raw).every((k) => js(raw[k]) === js(c[k])) || (c.type === raw.type && js(c.entities || null) === js(raw.entities || null))),
-      has = (c) => same(c) || (!!c && Array.isArray(c.cards) && c.cards.some(has));   // a card inside another card (a stack, the energy card): the outer card is opened
-    let path = null;
-    (v.cards || []).some((c, i) => has(c) && (path = ["views", vi, "cards", i]));
-    if (!path) (v.sections || []).some((sec, si) => (sec.cards || []).some((c, i) => has(c) && (path = ["views", vi, "sections", si, "cards", i])));
+      find = (cards, base) => { for (let i = 0; i < (cards || []).length; i++) { const c = cards[i], p = [...base, i]; if (same(c)) return p; if (c && Array.isArray(c.cards)) { const r = find(c.cards, [...p, "cards"]); if (r) return r; } } return null; };
+    let path = find(v.cards, ["views", vi, "cards"]);
+    if (!path) (v.sections || []).some((sec, si) => (path = find(sec.cards, ["views", vi, "sections", si, "cards"])));
     if (!path) return note("set.nowhere");
-    this.dispatchEvent(new CustomEvent("ll-edit-card", { detail: { path }, bubbles: true, composed: true }));
+    if ((path[2] === "cards" && path.length === 4) || (path[2] === "sections" && path.length === 6)) return this.dispatchEvent(new CustomEvent("ll-edit-card", { detail: { path }, bubbles: true, composed: true }));
+    this._editorDialog(lv, path, path.reduce((o, k) => o[k], lv.config), lang, note);
+  }
+  _editorDialog(lv, path, stored, lang, note) {
+    if (this._dlg) return;
+    const t = (k, p) => tr(lang, k, p), clone = (x) => { try { return structuredClone(x); } catch (e) { return JSON.parse(JSON.stringify(x)); } };
+    const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt) e.textContent = txt; return e; };
+    const ov = el("div", "position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px");
+    const box = el("div", "background:var(--card-background-color,#1c1c1c);color:var(--primary-text-color,#fff);border-radius:12px;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.5);font-family:var(--primary-font-family,Roboto,system-ui,sans-serif)");
+    const head = el("div", "padding:16px 20px;font-size:18px;font-weight:500;border-bottom:1px solid var(--divider-color,#444)", t("set.title")), body = el("div", "padding:8px 20px;overflow:auto;flex:1");
+    const foot = el("div", "display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--divider-color,#444)");
+    const btn = (txt, primary) => el("button", "cursor:pointer;border:0;border-radius:8px;padding:9px 16px;font-size:14px;" + (primary ? "background:var(--primary-color,#03a9f4);color:#fff" : "background:none;color:var(--primary-text-color,#fff)"), txt);
+    const cancel = btn(t("set.cancel")), save = btn(t("set.save"), true), ed = document.createElement("victron-multiplus-card-editor"); let latest = null;
+    ed.addEventListener("config-changed", (e) => { e.stopPropagation(); latest = e.detail.config; });
+    ed.setConfig(clone(stored)); ed.hass = this._hass; body.appendChild(ed);   // the stored configuration, so the keys of the parent (column...) are kept
+    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }, close = () => { ov.remove(); document.removeEventListener("keydown", onKey, true); this._dlg = null; };
+    cancel.onclick = close; ov.addEventListener("mousedown", (e) => { if (e.target === ov) close(); });
+    save.onclick = async () => {
+      if (!latest) return close();
+      try { const nc = clone(lv.config); let o = nc; for (let i = 0; i < path.length - 1; i++) o = o[path[i]]; o[path[path.length - 1]] = latest; await lv.saveConfig(nc); close(); note("set.saved"); }
+      catch (err) { note("set.saveerr", { e: (err && err.message) || err }); }
+    };
+    foot.append(cancel, save); box.append(head, body, foot); ov.appendChild(box); document.body.appendChild(ov); document.addEventListener("keydown", onKey, true); this._dlg = ov;
   }
   _s(k) { return this._hass && this._E[k] ? this._hass.states[this._E[k]] : undefined; }
   _more(k) { const id = this._E[k]; if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true })); }
