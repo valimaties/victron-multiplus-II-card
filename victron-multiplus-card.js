@@ -258,7 +258,10 @@ class VictronMultiplusCard extends HTMLElement {
     let n = this, view = null; while (n) { if (n.localName === "hui-view") { view = n; break; } n = n.parentNode || n.host; }
     const lv = view && view.lovelace, v = lv && lv.config && lv.config.views && lv.config.views[view.index]; if (!v) return note("set.nowhere");
     if (lv.mode && lv.mode !== "storage") return note("set.nostorage");
-    const me = JSON.stringify(this._raw), has = (c) => JSON.stringify(c) === me || (!!c && Array.isArray(c.cards) && c.cards.some(has)), vi = view.index;   // a card inside a stack: the stack is opened
+    const raw = this._raw || {}, js = JSON.stringify, vi = view.index,
+      // the parent may add keys of its own to the stored configuration (column, grid_options...) or take some away before the card gets it, so the stored card only has to contain what this card received (or have the same type and entities)
+      same = (c) => !!c && typeof c === "object" && !!raw.type && (Object.keys(raw).every((k) => js(raw[k]) === js(c[k])) || (c.type === raw.type && js(c.entities || null) === js(raw.entities || null))),
+      has = (c) => same(c) || (!!c && Array.isArray(c.cards) && c.cards.some(has));   // a card inside another card (a stack, the energy card): the outer card is opened
     let path = null;
     (v.cards || []).some((c, i) => has(c) && (path = ["views", vi, "cards", i]));
     if (!path) (v.sections || []).some((sec, si) => (sec.cards || []).some((c, i) => has(c) && (path = ["views", vi, "sections", si, "cards", i])));
