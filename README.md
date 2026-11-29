@@ -5,7 +5,7 @@
 A Home Assistant card that looks like the front of a Victron MultiPlus-II. It has the same eight LEDs, they blink the same way, and a few lines under the panel tell you what the inverter is doing.
 
 [![GitHub release](https://img.shields.io/github/v/release/valimaties/victron-multiplus-II-card?style=flat-square&color=2c74d6)](https://github.com/valimaties/victron-multiplus-II-card/releases)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-f28c28?style=flat-square)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-f28c28?style=flat-square)](https://www.home-assistant.io/integrations/marketplace/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Lovelace%20card-41BDF5?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/github/license/valimaties/victron-multiplus-II-card?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/languages-EN%20%7C%20RO-45f50a?style=flat-square)](#-languages)
@@ -79,7 +79,14 @@ A Home Assistant card that looks like the front of a Victron MultiPlus-II. It ha
 
 ## 📦 Installation
 
-### HACS (custom repository)
+### Marketplace (Home Assistant 2026.11 and newer)
+1. Go to **Settings → Marketplace** and select **Add from link** in the upper-right corner.
+2. Enter `valimaties/victron-multiplus-II-card` and select **Add**. If it asks for the type, choose **Dashboards**.
+3. Install **Victron MultiPlus-II Card** and reload the browser (Ctrl+F5).
+
+Repositories added from a link need the GitHub connection of the Marketplace. Updates show up under **Settings → Updates**; the Marketplace checks added repositories every 48 hours. It offers stable releases only, unless you switch on **Pre-release** for the repository.
+
+### HACS (older Home Assistant versions)
 1. In HACS open the ⋮ menu, choose **Custom repositories**, add `https://github.com/valimaties/victron-multiplus-II-card` and pick the category **Dashboard**.
 2. Install **Victron MultiPlus-II Card** and reload the browser (Ctrl+F5).
 
@@ -202,7 +209,7 @@ English and Romanian are there for now. To add another one, copy the `en` block 
 - **Everything is dim and it says "No data".** The sensors are missing or unavailable. Check the entity ids in the editor.
 - **The sensors say `unknown` after a restart.** The GX only sends a value when it changes. Reload the Victron MQTT integration or wait for the next change.
 - **A blinking LED looks lit all the time.** Your Victron MQTT integration is an older version with on/off binary sensors. Update it.
-- **The card did not change after an update.** Add `?v=2` to the resource URL and reload hard. The console shows which version was loaded.
+- **The card did not change after an update.** The browser may keep the old file. Reload hard (Ctrl+F5). If that is not enough, open the address of the card file in a new tab and press Ctrl+Shift+R there, or change the `?v=` at the end of the resource address. The browser console (F12) shows which version was loaded.
 
 ## ⚠️ Compatibility
 
