@@ -21,7 +21,7 @@
  * Texts are translated (ro, en); to add a language copy one block of I18N. The words printed on the unit itself ("charger", "mains on", ...) stay English, like on the real panel.
  */
 (() => {
-const VERSION = "1.0.1_beta";
+const VERSION = "1.0.1";
 
 const ALARMS = [   // id, entity key, config name (Victron MQTT: sensors with the states no_alarm / warning / alarm, one per Alarms/* topic of the VE.Bus device)
   ["grid", "alGrid", "alarm_grid_lost"], ["dcI", "alDcI", "alarm_high_dc_current"], ["dcV", "alDcV", "alarm_high_dc_voltage"], ["hiT", "alHiT", "alarm_high_temperature"], ["low", "alLow", "alarm_low_battery"],
