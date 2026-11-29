@@ -79,6 +79,7 @@ const I18N = {
     "ed.alarms": "Alarme (opțional)",
     "e.alGrid": "Alarmă: rețea pierdută", "e.alDcI": "Alarmă: curent DC mare", "e.alDcV": "Alarmă: tensiune DC mare", "e.alHiT": "Alarmă: temperatură mare", "e.alLow": "Alarmă: baterie slabă", "e.alOver": "Alarmă: supraîncărcare", "e.alPhase": "Alarmă: rotația fazelor", "e.alRipple": "Alarmă: ripple", "e.alTsens": "Alarmă: senzor de temperatură", "e.alVsens": "Alarmă: voltage sense",
     "ed.layout": "Aspect", "ed.l.full": "Panou complet", "ed.l.leds": "Doar fereastra neagră cu LED-uri",
+    "set.title": "Setările cardului", "set.nostorage": "Acest dashboard se editează în YAML: modifică cardul acolo.", "set.nowhere": "Editorul cardului nu poate fi deschis de aici.",
     "ed.detect": "🔍 Detectează entitățile", "ed.hint": "Alege senzorii LED (stări off / on / blinking / blinking_inverted sau numere 0-3). Detectarea caută după nume și după opțiunile senzorului.", "ed.found": "{n} entități completate automat – verifică-le.", "ed.none": "Nu am găsit entități noi.",
     "ed.title": "Titlu (opțional)", "ed.language": "Limbă", "ed.auto": "Automat (limba din Home Assistant)", "ed.blink": "Faza de clipire (secunde)", "ed.model": "Nume model", "ed.type": "Cod tip (ex. 48/6k5/100-50)", "ed.acv": "Tensiune invertor (V)", "ed.specs": "Linia de specificații (text liber)", "ed.note": "Linia de notă (text liber)", "ed.entities": "Entități",
     "e.ledMains": "LED „mains on”", "e.ledBulk": "LED „bulk”", "e.ledAbs": "LED „absorption”", "e.ledFloat": "LED „float”", "e.ledInv": "LED „inverter on”", "e.ledOver": "LED „overload”", "e.ledLow": "LED „low battery”", "e.ledTemp": "LED „temperature”", "e.vebusErr": "Cod eroare VE.Bus (opțional)",
@@ -126,6 +127,7 @@ const I18N = {
     "ed.alarms": "Alarms (optional)",
     "e.alGrid": "Alarm: grid lost", "e.alDcI": "Alarm: high DC current", "e.alDcV": "Alarm: high DC voltage", "e.alHiT": "Alarm: high temperature", "e.alLow": "Alarm: low battery", "e.alOver": "Alarm: overload", "e.alPhase": "Alarm: phase rotation", "e.alRipple": "Alarm: ripple", "e.alTsens": "Alarm: temperature sensor", "e.alVsens": "Alarm: voltage sense",
     "ed.layout": "Layout", "ed.l.full": "Full panel", "ed.l.leds": "Only the black LED window",
+    "set.title": "Card settings", "set.nostorage": "This dashboard is edited in YAML: change the card there.", "set.nowhere": "The card editor cannot be opened from here.",
     "ed.detect": "🔍 Detect entities", "ed.hint": "Choose the LED sensors (states off / on / blinking / blinking_inverted, or numbers 0-3). Detection searches by name and by the sensor options.", "ed.found": "{n} entities filled in automatically – please check them.", "ed.none": "No new entities found.",
     "ed.title": "Title (optional)", "ed.language": "Language", "ed.auto": "Automatic (Home Assistant language)", "ed.blink": "Blink phase (seconds)", "ed.model": "Model name", "ed.type": "Type code (e.g. 48/6k5/100-50)", "ed.acv": "Inverter voltage (V)", "ed.specs": "Specifications line (free text)", "ed.note": "Note line (free text)", "ed.entities": "Entities",
     "e.ledMains": "“mains on” LED", "e.ledBulk": "“bulk” LED", "e.ledAbs": "“absorption” LED", "e.ledFloat": "“float” LED", "e.ledInv": "“inverter on” LED", "e.ledOver": "“overload” LED", "e.ledLow": "“low battery” LED", "e.ledTemp": "“temperature” LED", "e.vebusErr": "VE.Bus error code (optional)",
@@ -156,7 +158,7 @@ const vicTexts = (c) => {
 const vicName = (c) => {
   const esc = (t) => String(t).replace(/[&<>]/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[x])), { model, specs: sp, note } = vicTexts(c),
     specs = String(sp).split("|").map((x) => x.trim()).filter(Boolean).map((x) => { const m = x.match(/^([\d.,]+k?\d*)\s*(.*)$/i); return m ? `<span class="sp"><i>${esc(m[1])}</i><sup>${esc(m[2])}</sup></span>` : `<span class="sp"><i>${esc(x)}</i></span>`; }).join('<u class="vb"></u>');
-  return `<div class="vn"><b>${esc(model)}</b>${specs ? `<span class="vs">${specs}</span>` : ""}${note ? `<small>${String(note).split("|").map((t, i, a) => `<span>${esc(t.trim())}${i < a.length - 1 ? " |" : ""}</span>`).join(" ")}</small>` : ""}</div>`;
+  return `<div class="vn"><button class="gear" data-gear type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button><b>${esc(model)}</b>${specs ? `<span class="vs">${specs}</span>` : ""}${note ? `<small>${String(note).split("|").map((t, i, a) => `<span>${esc(t.trim())}${i < a.length - 1 ? " |" : ""}</span>`).join(" ")}</small>` : ""}</div>`;
 };
 // state of one LED entity -> 0 off / 1 on / 2 blinking / 3 blinking inverted, -1 when unknown (no entity, unavailable)
 const ledVal = (s) => {
@@ -227,6 +229,7 @@ ha-card{padding:var(--vmp-card-padding,18px);container:sc/inline-size;overflow:h
 @keyframes lbk{0%{opacity:1}50%{opacity:0}}@keyframes lbi{0%{opacity:0}50%{opacity:1}}
 .lrs{margin-top:12px;display:flex;flex-direction:column;gap:8px;padding:9px 11px;border-radius:12px;background:rgba(6,18,40,.38)}.lr{display:flex;gap:10px;align-items:flex-start;padding:2px 4px}.lr i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:5px}.lr b{display:block;font-size:13px;font-weight:500;color:#fff}.lr span{display:block;font-size:11.5px;line-height:15px;color:rgba(255,255,255,.72);margin-top:1px}
 ha-card.only{padding:0;background:none;box-shadow:none;border:none;overflow:visible}.only .ledsvg{width:100%;max-width:none;margin:0}
+.gear{display:block;border:0;background:none;padding:0;margin:-6px 0 8px -2px;width:18px;height:18px;color:#fff;opacity:.5;cursor:pointer;line-height:0}.gear[hidden]{display:none}.gear:hover,.gear:focus-visible{opacity:1}.gear svg{width:18px;height:18px;fill:currentColor}
 @container sc (max-width:430px){.vh{flex-direction:column;align-items:stretch}.ledsvg{width:100%;margin:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lg.bk .lt,.lg.bi .lt{opacity:.55}}
 `;
@@ -236,14 +239,32 @@ class VictronMultiplusCard extends HTMLElement {
   static getStubConfig() { return {}; }
   static getConfigElement() { return document.createElement("victron-multiplus-card-editor"); }
   setConfig(cfg) {
-    this._cfg = { ...(cfg || {}) }; this._E = { ...DEF, ...normEnt(cfg && cfg.entities) };
+    this._raw = cfg; this._cfg = { ...(cfg || {}) }; this._E = { ...DEF, ...normEnt(cfg && cfg.entities) };
     this._bp = Math.round(2 * 1000 * (+this._cfg.led_blink > 0 ? +this._cfg.led_blink : BLINK));   // one blink cycle = 2 x led_blink seconds
     this._sig = ""; this._build();
   }
   _only() { return !!this._cfg && ["leds", "light", "compact"].includes(this._cfg.layout); }   // only the black LED window
   getCardSize() { return this._only() ? 3 : 6; }
   getGridOptions() { return this._only() ? { columns: 6, min_columns: 3 } : { columns: 12, min_columns: 6 }; }
-  set hass(h) { this._hass = h; if (this._built) this._update(); }
+  set hass(h) { this._hass = h; if (this._built) { this._update(); this._gear(); } }
+  set preview(v) { this._preview = !!v; this._gear(); }   // true while the dashboard is in edit mode: Home Assistant has its own edit buttons then
+  _gear() {   // the settings icon is for administrators only
+    const g = this._r && this._r.querySelector("[data-gear]"); if (!g) return;
+    g.hidden = !(this._hass && this._hass.user && this._hass.user.is_admin) || !!this._preview; g.title = tr(langOf(this._hass, this._cfg), "set.title");
+  }
+  // Opens the visual editor of this card: Home Assistant has no public call for it, so the card finds its own place in the dashboard configuration (view, section, card) and fires the event the edit button of Home Assistant fires ("ll-edit-card").
+  _openEditor() {
+    const lang = langOf(this._hass, this._cfg), note = (m) => this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: tr(lang, m) }, bubbles: true, composed: true }));
+    let n = this, view = null; while (n) { if (n.localName === "hui-view") { view = n; break; } n = n.parentNode || n.host; }
+    const lv = view && view.lovelace, v = lv && lv.config && lv.config.views && lv.config.views[view.index]; if (!v) return note("set.nowhere");
+    if (lv.mode && lv.mode !== "storage") return note("set.nostorage");
+    const me = JSON.stringify(this._raw), has = (c) => JSON.stringify(c) === me || (!!c && Array.isArray(c.cards) && c.cards.some(has)), vi = view.index;   // a card inside a stack: the stack is opened
+    let path = null;
+    (v.cards || []).some((c, i) => has(c) && (path = ["views", vi, "cards", i]));
+    if (!path) (v.sections || []).some((sec, si) => (sec.cards || []).some((c, i) => has(c) && (path = ["views", vi, "sections", si, "cards", i])));
+    if (!path) return note("set.nowhere");
+    this.dispatchEvent(new CustomEvent("ll-edit-card", { detail: { path }, bubbles: true, composed: true }));
+  }
   _s(k) { return this._hass && this._E[k] ? this._hass.states[this._E[k]] : undefined; }
   _more(k) { const id = this._E[k]; if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true })); }
 
@@ -251,8 +272,8 @@ class VictronMultiplusCard extends HTMLElement {
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
     root.innerHTML = this._only() ? `<style>${CSS}</style><ha-card class="only">${ledSvg()}</ha-card>` : `<style>${CSS}</style><ha-card>${this._cfg.title ? `<div class="st"><span data-k="title"></span></div>` : ""}<div class="vic2"><i class="vtop"></i><div class="vh">${vicName(this._cfg)}${ledSvg()}</div><div class="lrs" data-k="st"></div></div></ha-card>`;
     this._r = root; this.style.setProperty("--bp", this._bp / 1000 + "s");
-    root.addEventListener("click", (e) => { const m = e.target.closest("[data-m]"); if (m) this._more(m.dataset.m); });
-    this._built = true; if (this._hass) this._update();
+    root.addEventListener("click", (e) => { if (e.target.closest("[data-gear]")) { this._openEditor(); return; } const m = e.target.closest("[data-m]"); if (m) this._more(m.dataset.m); });
+    this._built = true; if (this._hass) this._update(); this._gear();
   }
 
   _update() {

@@ -106,6 +106,8 @@ entities:                         # the ids of your own sensors
   alarm_overload: sensor.multiplus_ii_overload_alarm   # alarms are optional
 ```
 
+Once the card is on the dashboard, administrators see a small gear icon at the top left of the panel, above the model name. It opens the editor of the card. The icon works on dashboards that are edited from the interface, not on YAML dashboards.
+
 ## 💡 Only the LEDs
 
 If you only want the black window with the LEDs, without the blue panel and the text, set `layout: leds`. The card then has no background of its own, so it is just the window. Hover over it to see the status as a tooltip, and click a LED to open its sensor.
