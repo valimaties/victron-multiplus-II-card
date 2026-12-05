@@ -21,7 +21,7 @@
  * Texts are translated (ro, en); to add a language copy one block of I18N. The words printed on the unit itself ("charger", "mains on", ...) stay English, like on the real panel.
  */
 (() => {
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 
 const ALARMS = [   // id, entity key, config name (Victron MQTT: sensors with the states no_alarm / warning / alarm, one per Alarms/* topic of the VE.Bus device)
   ["grid", "alGrid", "alarm_grid_lost"], ["dcI", "alDcI", "alarm_high_dc_current"], ["dcV", "alDcV", "alarm_high_dc_voltage"], ["hiT", "alHiT", "alarm_high_temperature"], ["low", "alLow", "alarm_low_battery"],
@@ -79,7 +79,7 @@ const I18N = {
     "ed.alarms": "Alarme (opțional)",
     "e.alGrid": "Alarmă: rețea pierdută", "e.alDcI": "Alarmă: curent DC mare", "e.alDcV": "Alarmă: tensiune DC mare", "e.alHiT": "Alarmă: temperatură mare", "e.alLow": "Alarmă: baterie slabă", "e.alOver": "Alarmă: supraîncărcare", "e.alPhase": "Alarmă: rotația fazelor", "e.alRipple": "Alarmă: ripple", "e.alTsens": "Alarmă: senzor de temperatură", "e.alVsens": "Alarmă: voltage sense",
     "ed.layout": "Aspect", "ed.l.full": "Panou complet", "ed.l.leds": "Doar fereastra neagră cu LED-uri",
-    "set.title": "Setările cardului", "set.save": "Salvează", "set.cancel": "Renunță", "set.saved": "Salvat", "set.saveerr": "Nu s-a putut salva: {e}", "set.nostorage": "Acest dashboard se editează în YAML: modifică cardul acolo.", "set.nowhere": "Editorul cardului nu poate fi deschis de aici.",
+    "set.title": "Setările cardului", "pop.close": "Închide", "set.save": "Salvează", "set.cancel": "Renunță", "set.saved": "Salvat", "set.saveerr": "Nu s-a putut salva: {e}", "set.nostorage": "Acest dashboard se editează în YAML: modifică cardul acolo.", "set.nowhere": "Editorul cardului nu poate fi deschis de aici.",
     "ed.detect": "🔍 Detectează entitățile", "ed.hint": "Alege senzorii LED (stări off / on / blinking / blinking_inverted sau numere 0-3). Detectarea caută după nume și după opțiunile senzorului.", "ed.found": "{n} entități completate automat – verifică-le.", "ed.none": "Nu am găsit entități noi.",
     "ed.title": "Titlu (opțional)", "ed.language": "Limbă", "ed.auto": "Automat (limba din Home Assistant)", "ed.blink": "Faza de clipire (secunde)", "ed.model": "Nume model", "ed.type": "Cod tip (ex. 48/6k5/100-50)", "ed.acv": "Tensiune invertor (V)", "ed.specs": "Linia de specificații (text liber)", "ed.note": "Linia de notă (text liber)", "ed.entities": "Entități",
     "e.ledMains": "LED „mains on”", "e.ledBulk": "LED „bulk”", "e.ledAbs": "LED „absorption”", "e.ledFloat": "LED „float”", "e.ledInv": "LED „inverter on”", "e.ledOver": "LED „overload”", "e.ledLow": "LED „low battery”", "e.ledTemp": "LED „temperature”", "e.vebusErr": "Cod eroare VE.Bus (opțional)",
@@ -127,7 +127,7 @@ const I18N = {
     "ed.alarms": "Alarms (optional)",
     "e.alGrid": "Alarm: grid lost", "e.alDcI": "Alarm: high DC current", "e.alDcV": "Alarm: high DC voltage", "e.alHiT": "Alarm: high temperature", "e.alLow": "Alarm: low battery", "e.alOver": "Alarm: overload", "e.alPhase": "Alarm: phase rotation", "e.alRipple": "Alarm: ripple", "e.alTsens": "Alarm: temperature sensor", "e.alVsens": "Alarm: voltage sense",
     "ed.layout": "Layout", "ed.l.full": "Full panel", "ed.l.leds": "Only the black LED window",
-    "set.title": "Card settings", "set.save": "Save", "set.cancel": "Cancel", "set.saved": "Saved", "set.saveerr": "Could not save: {e}", "set.nostorage": "This dashboard is edited in YAML: change the card there.", "set.nowhere": "The card editor cannot be opened from here.",
+    "set.title": "Card settings", "pop.close": "Close", "set.save": "Save", "set.cancel": "Cancel", "set.saved": "Saved", "set.saveerr": "Could not save: {e}", "set.nostorage": "This dashboard is edited in YAML: change the card there.", "set.nowhere": "The card editor cannot be opened from here.",
     "ed.detect": "🔍 Detect entities", "ed.hint": "Choose the LED sensors (states off / on / blinking / blinking_inverted, or numbers 0-3). Detection searches by name and by the sensor options.", "ed.found": "{n} entities filled in automatically – please check them.", "ed.none": "No new entities found.",
     "ed.title": "Title (optional)", "ed.language": "Language", "ed.auto": "Automatic (Home Assistant language)", "ed.blink": "Blink phase (seconds)", "ed.model": "Model name", "ed.type": "Type code (e.g. 48/6k5/100-50)", "ed.acv": "Inverter voltage (V)", "ed.specs": "Specifications line (free text)", "ed.note": "Note line (free text)", "ed.entities": "Entities",
     "e.ledMains": "“mains on” LED", "e.ledBulk": "“bulk” LED", "e.ledAbs": "“absorption” LED", "e.ledFloat": "“float” LED", "e.ledInv": "“inverter on” LED", "e.ledOver": "“overload” LED", "e.ledLow": "“low battery” LED", "e.ledTemp": "“temperature” LED", "e.vebusErr": "VE.Bus error code (optional)",
@@ -229,11 +229,15 @@ ha-card{padding:var(--vmp-card-padding,18px);container:sc/inline-size;overflow:h
 .lg.on .lt{opacity:1}.lg.bk .lt{animation:lbk var(--bp,1.3s) steps(1,end) infinite}.lg.bi .lt{animation:lbi var(--bp,1.3s) steps(1,end) infinite}
 @keyframes lbk{0%{opacity:1}50%{opacity:0}}@keyframes lbi{0%{opacity:0}50%{opacity:1}}
 .lrs{margin-top:12px;display:flex;flex-direction:column;gap:8px;padding:9px 11px;border-radius:12px;background:rgba(6,18,40,.38)}.lr{display:flex;gap:10px;align-items:flex-start;padding:2px 4px}.lr i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:5px}.lr b{display:block;font-size:13px;font-weight:500;color:#fff}.lr span{display:block;font-size:11.5px;line-height:15px;color:rgba(255,255,255,.72);margin-top:1px}
-ha-card.only{position:relative;padding:0;background:none;box-shadow:none;border:none;overflow:visible}.only .gear{left:auto;right:12px;top:10px}.only .ledsvg{width:100%;max-width:none;margin:0}
+ha-card.only{cursor:pointer;position:relative;padding:0;background:none;box-shadow:none;border:none;overflow:visible}.only .gear{left:auto;right:12px;top:10px}.only .ledsvg{width:100%;max-width:none;margin:0}
 .gear{position:absolute;top:13px;left:9px;z-index:1;display:block;border:0;background:none;padding:0;margin:0;width:18px;height:18px;color:#fff;opacity:.5;cursor:pointer;line-height:0}.gear[hidden]{display:none}.gear:hover,.gear:focus-visible{opacity:1}.gear svg{width:18px;height:18px;fill:currentColor}
-@container sc (max-width:430px){.vh{flex-direction:column;align-items:stretch}.ledsvg{width:100%;margin:0}}
+@container sc (max-width:430px){.vh{flex-direction:column;align-items:stretch}.ledsvg{width:100%;margin:0}.vic2 .gear{left:auto;right:9px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lg.bk .lt,.lg.bi .lt{opacity:.55}}
 `;
+
+const PSEV = { "-1": "var(--secondary-text-color,#8d96a3)", 0: "#35d49a", 1: "#7dd3fc", 2: "#ffd166", 3: "#ff6464" };   // status dot colours inside dialogs (they live in the document, not in the card)
+const dlgEl = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt) e.textContent = txt; return e; };
+const dlgBtn = (txt, primary) => dlgEl("button", "cursor:pointer;border:0;border-radius:8px;padding:9px 16px;font-size:14px;" + (primary ? "background:var(--primary-color,#03a9f4);color:#fff" : "background:none;color:var(--primary-text-color,#fff)"), txt);
 
 // ------------------------------------------------------------------ card
 class VictronMultiplusCard extends HTMLElement {
@@ -271,26 +275,39 @@ class VictronMultiplusCard extends HTMLElement {
     if ((path[2] === "cards" && path.length === 4) || (path[2] === "sections" && path.length === 6)) return this.dispatchEvent(new CustomEvent("ll-edit-card", { detail: { path }, bubbles: true, composed: true }));
     this._editorDialog(lv, path, path.reduce((o, k) => o[k], lv.config), lang, note);
   }
+  // A dialog on top of the dashboard: dimmed backdrop, title, scrolling body and footer buttons. Escape and a click on the backdrop close it. Returns the function that closes it.
+  _modal(titleText, body, foot) {
+    const ov = dlgEl("div", "position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px");
+    const box = dlgEl("div", "background:var(--card-background-color,#1c1c1c);color:var(--primary-text-color,#fff);border-radius:12px;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.5);font-family:var(--primary-font-family,Roboto,system-ui,sans-serif)");
+    const head = dlgEl("div", "padding:16px 20px;font-size:18px;font-weight:500;border-bottom:1px solid var(--divider-color,#444)", titleText), f = dlgEl("div", "display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--divider-color,#444)");
+    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }, close = () => { ov.remove(); document.removeEventListener("keydown", onKey, true); this._dlg = null; this._fillPop = null; };
+    f.append(...foot); ov.addEventListener("mousedown", (e) => { if (e.target === ov) close(); });
+    box.append(head, body, f); ov.appendChild(box); document.body.appendChild(ov); document.addEventListener("keydown", onKey, true); this._dlg = ov; return close;
+  }
   _editorDialog(lv, path, stored, lang, note) {
     if (this._dlg) return;
     const t = (k, p) => tr(lang, k, p), clone = (x) => { try { return structuredClone(x); } catch (e) { return JSON.parse(JSON.stringify(x)); } };
-    const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt) e.textContent = txt; return e; };
-    const ov = el("div", "position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px");
-    const box = el("div", "background:var(--card-background-color,#1c1c1c);color:var(--primary-text-color,#fff);border-radius:12px;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.5);font-family:var(--primary-font-family,Roboto,system-ui,sans-serif)");
-    const head = el("div", "padding:16px 20px;font-size:18px;font-weight:500;border-bottom:1px solid var(--divider-color,#444)", t("set.title")), body = el("div", "padding:8px 20px;overflow:auto;flex:1");
-    const foot = el("div", "display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--divider-color,#444)");
-    const btn = (txt, primary) => el("button", "cursor:pointer;border:0;border-radius:8px;padding:9px 16px;font-size:14px;" + (primary ? "background:var(--primary-color,#03a9f4);color:#fff" : "background:none;color:var(--primary-text-color,#fff)"), txt);
-    const cancel = btn(t("set.cancel")), save = btn(t("set.save"), true), ed = document.createElement("victron-multiplus-card-editor"); let latest = null;
+    const body = dlgEl("div", "padding:8px 20px;overflow:auto;flex:1"), cancel = dlgBtn(t("set.cancel")), save = dlgBtn(t("set.save"), true), ed = document.createElement("victron-multiplus-card-editor"); let latest = null;
     ed.addEventListener("config-changed", (e) => { e.stopPropagation(); latest = e.detail.config; });
     ed.setConfig(clone(stored)); ed.hass = this._hass; body.appendChild(ed);   // the stored configuration, so the keys of the parent (column...) are kept
-    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }, close = () => { ov.remove(); document.removeEventListener("keydown", onKey, true); this._dlg = null; };
-    cancel.onclick = close; ov.addEventListener("mousedown", (e) => { if (e.target === ov) close(); });
+    const close = this._modal(t("set.title"), body, [cancel, save]);
+    cancel.onclick = close;
     save.onclick = async () => {
       if (!latest) return close();
       try { const nc = clone(lv.config); let o = nc; for (let i = 0; i < path.length - 1; i++) o = o[path[i]]; o[path[path.length - 1]] = latest; await lv.saveConfig(nc); close(); note("set.saved"); }
       catch (err) { note("set.saveerr", { e: (err && err.message) || err }); }
     };
-    foot.append(cancel, save); box.append(head, body, foot); ov.appendChild(box); document.body.appendChild(ov); document.addEventListener("keydown", onKey, true); this._dlg = ov;
+  }
+  // LED-only layout: a click on the card (not on a LED or its label, those open the sensor) shows the status lines that the full panel has under the LEDs, in a dialog that keeps up with the state.
+  _popup() {
+    if (this._dlg) return;
+    const body = dlgEl("div", "padding:8px 20px 12px;overflow:auto;flex:1"), closeBtn = dlgBtn(tr(langOf(this._hass, this._cfg), "pop.close"), true);
+    this._fillPop = () => body.replaceChildren(...(this._status || []).map((x) => {
+      const row = dlgEl("div", "display:flex;gap:12px;align-items:flex-start;padding:8px 0"), txt = dlgEl("div");
+      txt.append(dlgEl("div", "font-size:15px;font-weight:500", x.t)); if (x.d) txt.append(dlgEl("div", "font-size:13px;line-height:18px;margin-top:2px;color:var(--secondary-text-color,#8d96a3)", x.d));
+      row.append(dlgEl("i", "flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:" + PSEV[x.sev]), txt); return row;
+    }));
+    this._fillPop(); const close = this._modal(this._cfg.title || vicTexts(this._cfg).model, body, [closeBtn]); closeBtn.onclick = close;
   }
   _s(k) { return this._hass && this._E[k] ? this._hass.states[this._E[k]] : undefined; }
   _more(k) { const id = this._E[k]; if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true })); }
@@ -299,7 +316,7 @@ class VictronMultiplusCard extends HTMLElement {
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
     root.innerHTML = this._only() ? `<style>${CSS}</style><ha-card class="only">${GEAR_BTN}${ledSvg()}</ha-card>` : `<style>${CSS}</style><ha-card>${this._cfg.title ? `<div class="st"><span data-k="title"></span></div>` : ""}<div class="vic2"><i class="vtop"></i><div class="vh">${vicName(this._cfg)}${ledSvg()}</div><div class="lrs" data-k="st"></div></div></ha-card>`;
     this._r = root; this.style.setProperty("--bp", this._bp / 1000 + "s");
-    root.addEventListener("click", (e) => { if (e.target.closest("[data-gear]")) { this._openEditor(); return; } const m = e.target.closest("[data-m]"); if (m) this._more(m.dataset.m); });
+    root.addEventListener("click", (e) => { if (e.target.closest("[data-gear]")) { this._openEditor(); return; } const m = e.target.closest("[data-m]"); if (m) this._more(m.dataset.m); else if (this._only()) this._popup(); });
     this._built = true; if (this._hass) this._update(); this._gear();
   }
 
@@ -323,6 +340,7 @@ class VictronMultiplusCard extends HTMLElement {
     const top = txt(items[0])[0], ti = r.querySelector('[data-k="title"]'), stl = r.querySelector('[data-k="st"]'), tt = r.querySelector('[data-k="tt"]');
     if (ti) ti.textContent = this._cfg.title;
     r.querySelector("svg").setAttribute("aria-label", tr(lang, "aria") + ": " + top); if (tt) tt.textContent = top;
+    this._status = items.map((x) => { const [t, d] = txt(x); return { sev: x.sev, t, d }; }); if (this._fillPop) this._fillPop();
     if (stl) stl.innerHTML = items.map((x) => { const [t, d] = txt(x); return `<div class="lr"><i style="background:${SEVC[x.sev]}"></i><div><b>${t}</b>${d ? `<span>${d}</span>` : ""}</div></div>`; }).join("");
   }
 }
