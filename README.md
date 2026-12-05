@@ -31,6 +31,16 @@ A Home Assistant card that looks like the front of a Victron MultiPlus-II. It ha
 
 ## 📸 What it looks like
 
+<table>
+<tr>
+<td align="center" valign="middle"><img src="docs/img/card-landscape.png" width="340"><br><sub><b>Wide screen</b></sub></td>
+<td align="center" valign="middle"><img src="docs/img/card-portrait.png" width="170"><br><sub><b>Phone</b></sub></td>
+<td align="center" valign="middle"><img src="docs/img/card-leds.png" width="250"><br><sub><b>Only the LEDs (<code>layout: leds</code>)</b></sub></td>
+</tr>
+</table>
+
+The same card in the three forms it takes: on a wide screen, on a phone and as the black LED window alone. The small gear in a corner is the settings icon. Administrators see it, and it opens the editor of the card.
+
 <div align="center">
 
 <img src="docs/img/tour.gif" alt="Tour through the states of the card" width="620">
@@ -117,7 +127,7 @@ Once the card is on the dashboard, administrators see a small gear icon at the t
 
 ## 💡 Only the LEDs
 
-If you only want the black window with the LEDs, without the blue panel and the text, set `layout: leds`. The card then has no background of its own, so it is just the window. Hover over it to see the status as a tooltip, and click a LED to open its sensor.
+If you only want the black window with the LEDs, without the blue panel and the text, set `layout: leds`. The card then has no background of its own, so it is just the window. Hover over it to see the status as a tooltip. Click a LED or its label to open its sensor, and click anywhere else on the window to open a dialog with the status lines, the same ones the full panel shows under the LEDs.
 
 <div align="center">
 
