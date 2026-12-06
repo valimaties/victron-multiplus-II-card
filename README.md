@@ -8,7 +8,7 @@ A Home Assistant card that looks like the front of a Victron MultiPlus-II. It ha
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-f28c28?style=flat-square)](https://www.home-assistant.io/integrations/marketplace/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Lovelace%20card-41BDF5?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/github/license/valimaties/victron-multiplus-II-card?style=flat-square)](LICENSE)
-[![Languages](https://img.shields.io/badge/languages-DE%20%7C%20EN%20%7C%20RO-45f50a?style=flat-square)](#-languages)
+[![Languages](https://img.shields.io/badge/languages-EN%20%7C%20RO%20%7C%20DE%20%7C%20IT%20%7C%20ES%20%7C%20PT%20%7C%20FR-45f50a?style=flat-square)](#-languages)
 
 <img src="docs/img/hero.png" alt="Victron MultiPlus-II card in Home Assistant" width="720">
 
@@ -24,7 +24,7 @@ A Home Assistant card that looks like the front of a Victron MultiPlus-II. It ha
 - 💡 The eight LEDs can be off, on, blinking, or blinking in the opposite phase, with a glow like the real ones. All the blinking LEDs stay in step.
 - 🧠 Under the panel it says in words what the LEDs mean: bulk charging, PowerAssist, an overload warning and so on, as described in the MultiPlus-II manual.
 - 🛑 It shows the alarms that the Victron MQTT integration reports: overload, low battery, ripple, grid lost and so on.
-- 🌍 English, German and Romanian, taken from your Home Assistant language.
+- 🌍 English, Romanian, German, Italian, Spanish, Portuguese and French, taken from your Home Assistant language.
 - ⚙️ You give it the type code of your unit (`48/6k5/100-50`, `12/3000/120-32`...) and it prints the right volt, watt and amp on the panel.
 - 🪟 There is also a small version that shows only the black LED window (see below).
 - 🖥️ It has an editor in the UI that can find the sensors by name. It follows the light and dark theme, and it is one file with no dependencies.
@@ -201,7 +201,7 @@ This follows chapters 3.4, 6.2 and 6.3 of the MultiPlus-II manual.
 | `inverter_specs`, `inverter_note` | | Free text instead of the specs line and the note line. |
 | `layout` | `full` | `full` for the whole panel, `leds` for only the black LED window. |
 | `title` | | Optional text above the panel. There is none by default. |
-| `language` | `auto` | `auto` follows Home Assistant, or set `de`, `en` or `ro`. |
+| `language` | `auto` | `auto` follows Home Assistant, or set `en`, `ro`, `de`, `it`, `es`, `pt` or `fr`. |
 | `translate_led_labels` | `false` | Translate the LED window headings, LED labels and tooltips into the selected language. Leave disabled for the original English device labels. Available as a switch in the editor. |
 | `led_blink` | `0.65` | How many seconds one blink phase lasts (on, or off). |
 | `entities.led_*` | | One sensor per LED: `led_mains_on`, `led_bulk`, `led_absorption`, `led_float`, `led_inverter_on`, `led_overload`, `led_low_battery`, `led_temperature`. |
@@ -216,11 +216,11 @@ The card uses the language of your Home Assistant profile, or the one you set wi
 For a German display including the LED window:
 
 ```yaml
-language: de
+language: de   # or it, es, pt, fr
 translate_led_labels: true
 ```
 
-English, German and Romanian are available. To add another one, copy the `en` block of the `I18N` table at the top of `victron-multiplus-card.js`, translate the values and send a pull request.
+English, Romanian, German, Italian, Spanish, Portuguese and French are available. To add another one, copy the `en` block of the `I18N` table at the top of `victron-multiplus-card.js`, translate the values and send a pull request.
 
 ## 🛠️ Problems
 
