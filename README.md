@@ -8,7 +8,7 @@ A Home Assistant card that looks like the front of a Victron MultiPlus-II. It ha
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-f28c28?style=flat-square)](https://www.home-assistant.io/integrations/marketplace/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Lovelace%20card-41BDF5?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/github/license/valimaties/victron-multiplus-II-card?style=flat-square)](LICENSE)
-[![Languages](https://img.shields.io/badge/languages-EN%20%7C%20RO-45f50a?style=flat-square)](#-languages)
+[![Languages](https://img.shields.io/badge/languages-DE%20%7C%20EN%20%7C%20RO-45f50a?style=flat-square)](#-languages)
 
 <img src="docs/img/hero.png" alt="Victron MultiPlus-II card in Home Assistant" width="720">
 
@@ -24,7 +24,7 @@ A Home Assistant card that looks like the front of a Victron MultiPlus-II. It ha
 - 💡 The eight LEDs can be off, on, blinking, or blinking in the opposite phase, with a glow like the real ones. All the blinking LEDs stay in step.
 - 🧠 Under the panel it says in words what the LEDs mean: bulk charging, PowerAssist, an overload warning and so on, as described in the MultiPlus-II manual.
 - 🛑 It shows the alarms that the Victron MQTT integration reports: overload, low battery, ripple, grid lost and so on.
-- 🌍 English and Romanian, taken from your Home Assistant language.
+- 🌍 English, German and Romanian, taken from your Home Assistant language.
 - ⚙️ You give it the type code of your unit (`48/6k5/100-50`, `12/3000/120-32`...) and it prints the right volt, watt and amp on the panel.
 - 🪟 There is also a small version that shows only the black LED window (see below).
 - 🖥️ It has an editor in the UI that can find the sensors by name. It follows the light and dark theme, and it is one file with no dependencies.
@@ -201,18 +201,26 @@ This follows chapters 3.4, 6.2 and 6.3 of the MultiPlus-II manual.
 | `inverter_specs`, `inverter_note` | | Free text instead of the specs line and the note line. |
 | `layout` | `full` | `full` for the whole panel, `leds` for only the black LED window. |
 | `title` | | Optional text above the panel. There is none by default. |
-| `language` | `auto` | `auto` follows Home Assistant, or set `en` or `ro`. |
+| `language` | `auto` | `auto` follows Home Assistant, or set `de`, `en` or `ro`. |
+| `translate_led_labels` | `false` | Translate the LED window headings, LED labels and tooltips into the selected language. Leave disabled for the original English device labels. Available as a switch in the editor. |
 | `led_blink` | `0.65` | How many seconds one blink phase lasts (on, or off). |
 | `entities.led_*` | | One sensor per LED: `led_mains_on`, `led_bulk`, `led_absorption`, `led_float`, `led_inverter_on`, `led_overload`, `led_low_battery`, `led_temperature`. |
 | `entities.alarm_*` | | Alarm sensors, optional: `alarm_grid_lost`, `alarm_high_dc_current`, `alarm_high_dc_voltage`, `alarm_high_temperature`, `alarm_low_battery`, `alarm_overload`, `alarm_phase_rotation`, `alarm_ripple`, `alarm_temperature_sensor`, `alarm_voltage_sensor`. |
 
-The words printed on the unit (*charger, mains on, volt, watt, amp, AC transfer capacity*...) stay in English, as they are on the real panel.
+The words printed on the unit (*charger, mains on, volt, watt, amp, AC transfer capacity*...) stay in English by default, as they are on the real panel. Set `translate_led_labels: true` to translate the LED window headings and labels as well. Model specifications and the printed note are unchanged; use `inverter_note` for a custom note.
 
 ## 🌍 Languages
 
-The card uses the language of your Home Assistant profile, or the one you set with `language:`. Everything that is not printed on the unit gets translated: the title, the status lines, the VE.Bus codes and the editor.
+The card uses the language of your Home Assistant profile, or the one you set with `language:`. The title, status lines, VE.Bus codes and editor are translated. The LED window can also be translated with `translate_led_labels: true`.
 
-English and Romanian are there for now. To add another one, copy the `en` block of the `I18N` table at the top of `victron-multiplus-card.js`, translate the values and send a pull request.
+For a German display including the LED window:
+
+```yaml
+language: de
+translate_led_labels: true
+```
+
+English, German and Romanian are available. To add another one, copy the `en` block of the `I18N` table at the top of `victron-multiplus-card.js`, translate the values and send a pull request.
 
 ## 🛠️ Problems
 

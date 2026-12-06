@@ -3,7 +3,8 @@
  *
  *   type: custom:victron-multiplus-card
  *   title: Victron inverter            # optional text above the panel (no title by default)
- *   language: auto                     # auto (Home Assistant language) | ro | en
+ *   translate_led_labels: false        # true translates the LED window into the selected language
+ *   language: auto                     # auto (Home Assistant language) | de | ro | en
  *   layout: full                       # full | leds (only the black LED window, nothing else)
  *   led_blink: 0.65                    # seconds of one blink phase (on or off)
  *   inverter_model: MultiPlus-II       # printed name of the model (this panel is the one of the MultiPlus-II family)
@@ -18,7 +19,7 @@
  *     alarm_high_dc_voltage, alarm_high_dc_current, alarm_grid_lost, alarm_phase_rotation   # optional: the Victron MQTT alarm sensors (no_alarm / warning / alarm)
  *
  * The LED / error decoding follows the MultiPlus-II manual (3.4 LED indications, 6.2 special LED indications, 6.3 VE.Bus codes).
- * Texts are translated (ro, en); to add a language copy one block of I18N. The words printed on the unit itself ("charger", "mains on", ...) stay English, like on the real panel.
+ * Texts are translated (de, ro, en); to add a language copy one block of I18N. The words printed on the unit itself ("charger", "mains on", ...) stay English by default, like on the real panel. Set translate_led_labels: true to translate the LED window.
  */
 (() => {
 const VERSION = "1.0.2";
@@ -36,7 +37,161 @@ const BLINK = 0.65;   // default seconds of one blink phase
 
 // ------------------------------------------------------------------ texts
 const I18N = {
+  de: {
+    "ed.translate_led_labels": "LED-Beschriftungen übersetzen",
+    "panel.charger": "Ladegerät",
+    "panel.inverter": "Wechselrichter",
+    "panel.mains": "Netz an",
+    "panel.bulk": "Hauptladung",
+    "panel.abs": "Absorption",
+    "panel.float": "Erhaltungsladung",
+    "panel.inv": "Wechselrichter an",
+    "panel.over": "Überlast",
+    "panel.low": "Batterie schwach",
+    "panel.temp": "Temperatur",
+    "nodata": "Keine Daten",
+    "empty": "Wähle die LED-Sensoren im Karteneditor aus.",
+    "aria": "LEDs des Victron-Wechselrichters",
+    "vebus.t": "VE.Bus-Fehler · Code {code}",
+    "vebus.unknown": "Dieser Code ist im Handbuch nicht beschrieben.",
+    "vebus.c1": ["Das Gerät wurde abgeschaltet, weil eine andere Phase ausgefallen ist","Die ausgefallene Phase prüfen."],
+    "vebus.c3": ["Es wurden zu wenige oder zu viele Geräte erkannt","Die Systemkonfiguration und die Kommunikationskabel prüfen. Das Handbuch beschreibt einen Neustart des Systems als weiteren Prüfschritt."],
+    "vebus.c4": ["Es wurde kein weiteres Gerät erkannt","Die Kommunikationskabel prüfen."],
+    "vebus.c5": ["Überspannung am Wechselstromausgang (AC-out)","Die AC-Verkabelung prüfen."],
+    "vebus.c10": ["Zeitabgleich im System fehlgeschlagen","Die Kommunikationskabel prüfen. Bei korrekter Installation sollte der Fehler nicht auftreten."],
+    "vebus.c14": ["Das Gerät kann keine Daten senden","Die Kommunikationskabel auf mögliche Kurzschlüsse prüfen."],
+    "vebus.c17": ["Ein Gerät hat nach Ausfall des Hauptgeräts dessen Rolle übernommen","Das ausgefallene Gerät und die Kommunikationskabel prüfen."],
+    "vebus.c18": ["Überspannung erkannt","Die AC-Verkabelung prüfen."],
+    "vebus.c22": ["Das Gerät kann nicht als Nebengerät arbeiten","Das Modell ist zu alt oder ungeeignet und muss ersetzt werden."],
+    "vebus.c24": ["Schutz der Netzumschaltung ausgelöst","Bei wiederholtem Auftreten die Installation prüfen. Das Handbuch nennt als mögliche Abhilfe eine untere AC-Eingangsspannungsgrenze von 210 V statt der werkseitigen 180 V."],
+    "vebus.c25": ["Firmware nicht kompatibel: Mindestens ein Gerät hat eine zu alte Version","Das betroffene Gerät nach dem im Handbuch beschriebenen Vorgehen identifizieren und dessen Firmware aktualisieren."],
+    "vebus.c26": ["Interner Fehler","Bei erneutem Auftreten den Victron-Support kontaktieren."],
+    "equalize.t": "Ausgleichsladung",
+    "equalize.d": "Die LEDs für Hauptladung und Absorption blinken gleichzeitig. Falls keine Ausgleichsladung gestartet wurde, kann die gemessene Batteriespannung um mehr als 7 V von der Klemmenspannung abweichen. Den Anschluss der Spannungsmessung prüfen. Das Gerät arbeitet weiter.",
+    "tempsens.t": "Unplausible Batterietemperatur",
+    "tempsens.d": "Der Temperatursensor ist möglicherweise defekt oder falsch angeschlossen. Das Gerät arbeitet weiter.",
+    "bulkprot.t": "Schutz bei zu langer Hauptladung",
+    "bulkprot.d": "Die maximale Hauptladezeit von 10 h wurde überschritten. Das Ladegerät hat die Ladung beendet. Die Batterie prüfen.",
+    "okinv.t": "VE.Bus-OK-Code · Wechselrichterbetrieb möglich",
+    "okinv.d": "Dieses Gerät ist betriebsbereit. Ein anderes Gerät im System meldet einen Fehler.",
+    "okchg.t": "VE.Bus-OK-Code · Laden möglich",
+    "okchg.d": "Dieses Gerät ist betriebsbereit. Ein anderes Gerät im System meldet einen Fehler.",
+    "batsafe.t": "BatterySafe",
+    "batsafe.d": "Das Netz ist verbunden und das Ladegerät arbeitet. Die eingestellte Absorptionsspannung ist noch nicht erreicht.",
+    "bulk.t": "Hauptladung",
+    "bulk.d": "Das Netz ist verbunden. Das Ladegerät befindet sich in der Hauptladephase (Bulk).",
+    "absorption.t": "Absorptionsladung",
+    "absorption.d": "Das Netz ist verbunden. Das Ladegerät befindet sich in der Absorptionsphase.",
+    "float.t": "Erhaltungsladung",
+    "float.d": "Das Netz ist verbunden. Das Ladegerät hält die Batterie auf Erhaltungsspannung (Float).",
+    "invon.t": "Wechselrichter an",
+    "invon.d": "Der Wechselrichter versorgt die Verbraucher.",
+    "powerassist.t": "PowerAssist",
+    "powerassist.d": "Die Last überschreitet den eingestellten maximalen Eingangsstrom. Der Wechselrichter liefert den fehlenden Strom.",
+    "invblink.t": "Wechselrichter-LED blinkt",
+    "invblink.d": "Dieser Zustand ist im Handbuch nicht beschrieben.",
+    "powercontrol.t": "PowerControl / Netzsynchronisierung",
+    "powercontrol.d": "Die Netz-LED blinkt. Der Eingangsstrom liegt am eingestellten Grenzwert und der Ladestrom beträgt 0 A. Ohne Ausgangsspannung kann das Gerät stattdessen das Netz ablehnen oder sich synchronisieren.",
+    "mainson.t": "Netz verbunden",
+    "mainson.d": "Das Ladegerät lädt derzeit nicht.",
+    "overlow.t": "Vorwarnung: Überlast und schwache Batterie",
+    "overlow.d": "Die Batterie ist fast entladen und die Nennleistung des Wechselrichters ist überschritten.",
+    "preripple.t": "Vorwarnung: Restwelligkeit",
+    "preripple.d": "Die Restwelligkeit der Spannung an den Batterieklemmen ist zu hoch.",
+    "alarmripple.t": "Alarm: Restwelligkeit",
+    "alarmripple.d": "Der Wechselrichter hat wegen zu hoher Restwelligkeit an den Batterieklemmen abgeschaltet.",
+    "alarmover.t": "Überlastalarm",
+    "alarmover.d": "Der Wechselrichter hat wegen Überlast oder Kurzschluss abgeschaltet. Die Last reduzieren.",
+    "preover.t": "Überlast-Vorwarnung",
+    "preover.d": "Die Nennleistung des Wechselrichters ist überschritten. Die Last reduzieren.",
+    "alarmlow.t": "Alarm: schwache Batterie",
+    "alarmlow.d": "Der Wechselrichter hat wegen zu niedriger Batteriespannung abgeschaltet. Die Batterie laden und die Anschlüsse prüfen.",
+    "prelow.t": "Vorwarnung: schwache Batterie",
+    "prelow.d": "Die Batteriespannung sinkt. Die Batterie ist fast entladen.",
+    "alarmtemp.t": "Temperaturalarm",
+    "alarmtemp.d": "Der Wechselrichter hat wegen zu hoher Innentemperatur abgeschaltet. Für Belüftung sorgen oder die Last reduzieren.",
+    "pretemp.t": "Temperatur-Vorwarnung",
+    "pretemp.d": "Die Innentemperatur nähert sich dem kritischen Grenzwert.",
+    "unknown.t": "Unbekannte LED-Kombination",
+    "unknown.d": "Diese Kombination ist im Handbuch nicht beschrieben.",
+    "standby.t": "Gerät aus / Bereitschaft",
+    "standby.d": "Alle LEDs sind aus.",
+    "al.w": "Warnung: {n}",
+    "al.a": "Alarm: {n}",
+    "an.grid": "Netzausfall",
+    "an.dcI": "Hoher DC-Strom",
+    "an.dcV": "Hohe DC-Spannung",
+    "an.hiT": "Übertemperatur",
+    "an.low": "Schwache Batterie",
+    "an.over": "Überlast",
+    "an.phase": "Drehfeld",
+    "an.ripple": "Restwelligkeit",
+    "an.tsens": "Temperatursensor",
+    "an.vsens": "Spannungsmessung",
+    "ad.grid": "Am AC-Eingang liegt keine Netzspannung an.",
+    "ad.dcI": "Der Gleichstrom auf der Batterieseite ist zu hoch.",
+    "ad.dcV": "Die Gleichspannung auf der Batterieseite ist zu hoch.",
+    "ad.phase": "Die Phasenfolge am AC-Eingang ist falsch.",
+    "ad.tsens": "Der Batterietemperatursensor meldet ein Problem. Sensor und Verkabelung prüfen.",
+    "ad.vsens": "Die Spannungsmessung meldet ein Problem. Deren Verkabelung prüfen.",
+    "ed.alarms": "Alarme (optional)",
+    "e.alGrid": "Alarm: Netzausfall",
+    "e.alDcI": "Alarm: hoher DC-Strom",
+    "e.alDcV": "Alarm: hohe DC-Spannung",
+    "e.alHiT": "Alarm: Übertemperatur",
+    "e.alLow": "Alarm: schwache Batterie",
+    "e.alOver": "Alarm: Überlast",
+    "e.alPhase": "Alarm: Drehfeld",
+    "e.alRipple": "Alarm: Restwelligkeit",
+    "e.alTsens": "Alarm: Temperatursensor",
+    "e.alVsens": "Alarm: Spannungsmessung",
+    "ed.layout": "Ansicht",
+    "ed.l.full": "Ganze Frontplatte",
+    "ed.l.leds": "Nur LED-Anzeige",
+    "set.title": "Karteneinstellungen",
+    "pop.close": "Schließen",
+    "set.save": "Speichern",
+    "set.cancel": "Abbrechen",
+    "set.saved": "Gespeichert",
+    "set.saveerr": "Speichern fehlgeschlagen: {e}",
+    "set.nostorage": "Dieses Dashboard wird in YAML bearbeitet. Ändere die Karte dort.",
+    "set.nowhere": "Die Karte wurde im Dashboard nicht gefunden.",
+    "ed.detect": "🔍 Entitäten erkennen",
+    "ed.hint": "Wähle die LED-Sensoren mit den Zuständen off, on, blinking, blinking_inverted oder den Zahlen 0–3. Die Erkennung prüft Entitätsnamen und Sensoroptionen.",
+    "ed.found": "Automatisch zugeordnete Entitäten: {n}. Bitte prüfe die Auswahl.",
+    "ed.none": "Keine neuen Entitäten gefunden.",
+    "ed.title": "Titel (optional)",
+    "ed.language": "Sprache",
+    "ed.auto": "Automatisch (Home-Assistant-Sprache)",
+    "ed.blink": "Blinkphase (Sekunden)",
+    "ed.model": "Modellname",
+    "ed.type": "Typcode (z. B. 48/6k5/100-50)",
+    "ed.acv": "Wechselrichterspannung (V)",
+    "ed.specs": "Technische Daten (Freitext)",
+    "ed.note": "Hinweiszeile (Freitext)",
+    "ed.entities": "Entitäten",
+    "e.ledMains": "LED Netz",
+    "e.ledBulk": "LED Hauptladung",
+    "e.ledAbs": "LED Absorption",
+    "e.ledFloat": "LED Erhaltungsladung",
+    "e.ledInv": "LED Wechselrichter",
+    "e.ledOver": "LED Überlast",
+    "e.ledLow": "LED Schwache Batterie",
+    "e.ledTemp": "LED Temperatur",
+    "e.vebusErr": "VE.Bus-Fehlercode (optional)",
+  },
   ro: {
+    "ed.translate_led_labels": "Traduce etichetele LED",
+    "panel.charger": "încărcător",
+    "panel.inverter": "invertor",
+    "panel.mains": "rețea prezentă",
+    "panel.bulk": "încărcare rapidă",
+    "panel.abs": "absorbție",
+    "panel.float": "menținere",
+    "panel.inv": "invertor pornit",
+    "panel.over": "suprasarcină",
+    "panel.low": "baterie descărcată",
+    "panel.temp": "temperatură",
     "nodata": "Fără date", "empty": "Alege senzorii LED în editorul cardului.", "aria": "LED-urile invertorului Victron",
     "vebus.t": "Eroare VE.Bus · cod {code}", "vebus.unknown": "Cod fără descriere în manual.",
     "vebus.c1": ["Dispozitiv oprit pentru că altă fază din sistem s-a oprit", "Verifică faza care a căzut."],
@@ -85,6 +240,17 @@ const I18N = {
     "e.ledMains": "LED „mains on”", "e.ledBulk": "LED „bulk”", "e.ledAbs": "LED „absorption”", "e.ledFloat": "LED „float”", "e.ledInv": "LED „inverter on”", "e.ledOver": "LED „overload”", "e.ledLow": "LED „low battery”", "e.ledTemp": "LED „temperature”", "e.vebusErr": "Cod eroare VE.Bus (opțional)",
   },
   en: {
+    "ed.translate_led_labels": "Translate LED labels",
+    "panel.charger": "charger",
+    "panel.inverter": "inverter",
+    "panel.mains": "mains on",
+    "panel.bulk": "bulk",
+    "panel.abs": "absorption",
+    "panel.float": "float",
+    "panel.inv": "inverter on",
+    "panel.over": "overload",
+    "panel.low": "low battery",
+    "panel.temp": "temperature",
     "nodata": "No data", "empty": "Choose the LED sensors in the card editor.", "aria": "LEDs of the Victron inverter",
     "vebus.t": "VE.Bus error · code {code}", "vebus.unknown": "Code not described in the manual.",
     "vebus.c1": ["Device switched off because another phase in the system has switched off", "Check the failing phase."],
@@ -144,8 +310,15 @@ const LEDS = [   // id, entity key, centre x / y in the 512x252 black window, co
 const lighten = (hex, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) + (255 - parseInt(hex.slice(i, i + 2), 16)) * k).toString(16).padStart(2, "0")).join("");   // mix a colour with white (k 0..1)
 const ledSvg = () => `<svg class="ledsvg" viewBox="0 0 512 252" role="img"><title data-k="tt"></title><rect class="lbg" x="1" y="1" width="510" height="250" rx="22"/>
   <defs>${LEDS.map(([id, , , , c]) => { const w = lighten(c, c === "#ff2a14" ? 0.75 : 1); return `<radialGradient id="lgh-${id}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".32" stop-color="${c}" stop-opacity=".5"/><stop offset=".62" stop-color="${c}" stop-opacity=".16"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><radialGradient id="lgc-${id}"><stop offset="0" stop-color="${w}"/><stop offset=".22" stop-color="${w}"/><stop offset=".42" stop-color="${lighten(c, 0.5)}"/><stop offset=".68" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></radialGradient>`; }).join("")}</defs>
-  <text class="lti" x="37" y="42">charger</text><text class="lti" x="302" y="42">inverter</text>
-  ${LEDS.map(([id, key, x, y, c, t]) => `<g class="lg" data-led="${id}" data-m="${key}" style="--c:${c}"><title>${t}</title><circle class="lb" cx="${x}" cy="${y}" r="9.5"/><g class="lt"><circle class="lh" cx="${x}" cy="${y}" r="30" fill="url(#lgh-${id})"/><circle class="lc" cx="${x}" cy="${y}" r="10" fill="url(#lgc-${id})"/></g><text class="ltx" x="${x + 26}" y="${y + 7}">${t}</text></g>`).join("")}</svg>`;
+  <text class="lti" x="37" y="42" data-panel="charger">charger</text><text class="lti" x="302" y="42" data-panel="inverter">inverter</text>
+  ${LEDS.map(([id, key, x, y, c, t]) => `<g class="lg" data-led="${id}" data-m="${key}" style="--c:${c}"><title data-panel="${id}">${t}</title><circle class="lb" cx="${x}" cy="${y}" r="9.5"/><g class="lt"><circle class="lh" cx="${x}" cy="${y}" r="30" fill="url(#lgh-${id})"/><circle class="lc" cx="${x}" cy="${y}" r="10" fill="url(#lgc-${id})"/></g><text class="ltx" data-panel="${id}" x="${x + 26}" y="${y + 7}">${t}</text></g>`).join("")}</svg>`;
+// Optional localization of the LED window; the original device labels remain the default.
+const updateLedLabels = (root, lang, cfg) => {
+  const originals = { charger: "charger", inverter: "inverter", ...Object.fromEntries(LEDS.map(([id, , , , , label]) => [id, label])) };
+  root.querySelectorAll("[data-panel]").forEach((el) => {
+    el.textContent = cfg.translate_led_labels === true ? tr(lang, "panel." + el.dataset.panel) : originals[el.dataset.panel];
+  });
+};
 // Victron type code "48/6k5/100-50" = 48 V battery, 6.5 kW, 100 A charger, 50 A AC transfer (MultiPlus-II 12/3000/120-32, 24/3000/70-32, ...). Missing parts are left out.
 const parseType = (t) => { const m = String(t || "").match(/(\d+)\s*\/\s*([\d.,]+k?\d*)\s*\/\s*(\d+)(?:\s*-\s*(\d+))?/i); return m ? { v: m[1], p: m[2], a: m[3], t: m[4] || "" } : null; };
 const DEF_TYPE = "48/6k5/100-50";
@@ -323,6 +496,7 @@ class VictronMultiplusCard extends HTMLElement {
   _update() {
     const r = this._r, lang = langOf(this._hass, this._cfg), st = (k) => { const s = this._s(k); return s ? s.state : "-"; };
     const sig = lang + "|" + KEYS.map(st).join("|"); if (sig === this._sig) return; this._sig = sig;
+    updateLedLabels(r, lang, this._cfg);
     const L = {}; let known = 0;
     LEDS.forEach(([id, key]) => {
       const g = r.querySelector(`[data-led="${id}"]`), v = ledVal(this._s(key)), cls = "lg" + (v === 1 ? " on" : v === 2 ? " bk" : v === 3 ? " bi" : "") + (v < 0 ? " na" : "");
@@ -384,7 +558,7 @@ class VictronMultiplusCardEditor extends HTMLElement {
     Object.keys(out).forEach((k) => { if (out[k] === undefined) delete out[k]; });
     this._sig = JSON.stringify(out); this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: out }, bubbles: true, composed: true }));
   }
-  _data() { const c = this._config; return { title: c.title ?? "", language: c.language ?? "auto", layout: c.layout ?? "full", led_blink: c.led_blink ?? BLINK, inverter_model: c.inverter_model ?? "MultiPlus-II", inverter_type: c.inverter_type ?? (c.inverter_specs ? "" : DEF_TYPE), ac_voltage: c.ac_voltage ?? 230, inverter_specs: c.inverter_specs ?? "", inverter_note: c.inverter_note ?? "", ...Object.fromEntries(KEYS.map((k) => ["e_" + k, this._ent[k] || ""])) }; }
+  _data() { const c = this._config; return { title: c.title ?? "", language: c.language ?? "auto", translate_led_labels: c.translate_led_labels === true, layout: c.layout ?? "full", led_blink: c.led_blink ?? BLINK, inverter_model: c.inverter_model ?? "MultiPlus-II", inverter_type: c.inverter_type ?? (c.inverter_specs ? "" : DEF_TYPE), ac_voltage: c.ac_voltage ?? 230, inverter_specs: c.inverter_specs ?? "", inverter_note: c.inverter_note ?? "", ...Object.fromEntries(KEYS.map((k) => ["e_" + k, this._ent[k] || ""])) }; }
   _detect() { if (!this._hass) return; let n = 0, anchor = this._hass.states[this._ent.ledMains] ? this._ent.ledMains : ""; KEYS.forEach((k) => { if (!this._hass.states[this._ent[k]]) { const f = detect(this._hass.states, k, anchor); if (f) { this._ent[k] = f; n++; if (!anchor && k.startsWith("led")) anchor = f; } } }); this._emit(); this._render(n); }
   async _render(found) {
     if (!this._config) return; const L = this._lang(), t = (k, p) => tr(L, k, p);
@@ -394,15 +568,16 @@ class VictronMultiplusCardEditor extends HTMLElement {
     root.querySelector("#det").onclick = () => this._detect();
     try { if (!customElements.get("ha-form") && window.loadCardHelpers) { const h = await window.loadCardHelpers(); await h.createCardElement({ type: "entities", entities: [] }); } } catch (e) {}
     if (tok !== this._tok) return; this._rendering = false;
-    const slot = root.querySelector("#form"), label = { title: t("ed.title"), language: t("ed.language"), layout: t("ed.layout"), led_blink: t("ed.blink"), inverter_model: t("ed.model"), inverter_type: t("ed.type"), ac_voltage: t("ed.acv"), inverter_specs: t("ed.specs"), inverter_note: t("ed.note"), ...Object.fromEntries(KEYS.map((k) => ["e_" + k, t("e." + k)])) };
+    const slot = root.querySelector("#form"), label = { title: t("ed.title"), language: t("ed.language"), translate_led_labels: t("ed.translate_led_labels"), layout: t("ed.layout"), led_blink: t("ed.blink"), inverter_model: t("ed.model"), inverter_type: t("ed.type"), ac_voltage: t("ed.acv"), inverter_specs: t("ed.specs"), inverter_note: t("ed.note"), ...Object.fromEntries(KEYS.map((k) => ["e_" + k, t("e." + k)])) };
     const apply = (d) => {
-      const c = this._config; c.title = d.title || undefined; c.language = d.language && d.language !== "auto" ? d.language : undefined; c.layout = d.layout === "leds" ? "leds" : undefined; c.led_blink = +d.led_blink > 0 && +d.led_blink !== BLINK ? +d.led_blink : undefined;
+      const c = this._config; c.translate_led_labels = d.translate_led_labels === true || d.translate_led_labels === "true" ? true : undefined; c.title = d.title || undefined; c.language = d.language && d.language !== "auto" ? d.language : undefined; c.layout = d.layout === "leds" ? "leds" : undefined; c.led_blink = +d.led_blink > 0 && +d.led_blink !== BLINK ? +d.led_blink : undefined;
       c.inverter_model = d.inverter_model && d.inverter_model !== "MultiPlus-II" ? d.inverter_model : undefined; c.inverter_type = d.inverter_type || undefined; c.ac_voltage = +d.ac_voltage > 0 && +d.ac_voltage !== 230 ? +d.ac_voltage : undefined; c.inverter_specs = d.inverter_specs || undefined; c.inverter_note = d.inverter_note || undefined; KEYS.forEach((k) => { this._ent[k] = d["e_" + k] || ""; });
       this._emit();
     };
     if (customElements.get("ha-form")) {
       const form = document.createElement("ha-form"); this._form = form;
       form.schema = [{ name: "title", selector: { text: {} } }, { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: t("ed.auto") }, ...Object.keys(I18N).map((l) => ({ value: l, label: l.toUpperCase() }))] } } },
+        { name: "translate_led_labels", selector: { boolean: {} } },
         { name: "layout", selector: { select: { mode: "dropdown", options: [{ value: "full", label: t("ed.l.full") }, { value: "leds", label: t("ed.l.leds") }] } } },
         { name: "led_blink", selector: { number: { min: 0.1, max: 10, step: 0.05, mode: "box", unit_of_measurement: "s" } } }, { name: "inverter_model", selector: { text: {} } }, { name: "inverter_type", selector: { text: {} } }, { name: "ac_voltage", selector: { number: { min: 100, max: 260, step: 1, mode: "box", unit_of_measurement: "V" } } }, { name: "inverter_specs", selector: { text: {} } }, { name: "inverter_note", selector: { text: {} } },
         { type: "expandable", title: t("ed.entities"), expanded: true, schema: KEYS.filter((k) => !ALARMS.some((a) => a[1] === k)).map((k) => ({ name: "e_" + k, selector: { entity: {} } })) },
