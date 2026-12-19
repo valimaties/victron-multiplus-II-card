@@ -4,7 +4,7 @@
  *   type: custom:victron-multiplus-card
  *   title: Victron inverter            # optional text above the panel (no title by default)
  *   translate_led_labels: false        # true translates the LED window into the selected language
- *   language: auto                     # auto (Home Assistant language) | en | ro | de | it | es | pt | fr
+ *   language: auto                     # auto (Home Assistant language) | en | ro | de | it | es | pt | fr | nl
  *   layout: full                       # full | leds (only the black LED window, nothing else)
  *   led_blink: 0.65                    # seconds of one blink phase (on or off)
  *   inverter_model: MultiPlus-II       # printed name of the model (this panel is the one of the MultiPlus-II family)
@@ -19,10 +19,10 @@
  *     alarm_high_dc_voltage, alarm_high_dc_current, alarm_grid_lost, alarm_phase_rotation   # optional: the Victron MQTT alarm sensors (no_alarm / warning / alarm)
  *
  * The LED / error decoding follows the MultiPlus-II manual (3.4 LED indications, 6.2 special LED indications, 6.3 VE.Bus codes).
- * Texts are translated (en, ro, de, it, es, pt, fr); to add a language copy one block of I18N. The words printed on the unit itself ("charger", "mains on", ...) stay English by default, like on the real panel. Set translate_led_labels: true to translate the LED window.
+ * Texts are translated (en, ro, de, it, es, pt, fr, nl); to add a language copy one block of I18N. The words printed on the unit itself ("charger", "mains on", ...) stay English by default, like on the real panel. Set translate_led_labels: true to translate the LED window.
  */
 (() => {
-const VERSION = "1.0.3";
+const VERSION = "1.0.4";
 
 const ALARMS = [   // id, entity key, config name (Victron MQTT: sensors with the states no_alarm / warning / alarm, one per Alarms/* topic of the VE.Bus device)
   ["grid", "alGrid", "alarm_grid_lost"], ["dcI", "alDcI", "alarm_high_dc_current"], ["dcV", "alDcV", "alarm_high_dc_voltage"], ["hiT", "alHiT", "alarm_high_temperature"], ["low", "alLow", "alarm_low_battery"],
@@ -869,6 +869,65 @@ const I18N = {
     "e.ledLow": "LED « low battery »",
     "e.ledTemp": "LED « temperature »",
     "e.vebusErr": "Code d'erreur VE.Bus (facultatif)",
+  },
+  nl: {
+    "ed.translate_led_labels": "LED-labels vertalen",
+    "panel.charger": "lader",
+    "panel.inverter": "omvormer",
+    "panel.mains": "net aan",
+    "panel.bulk": "bulk",
+    "panel.abs": "absorptie",
+    "panel.float": "float",
+    "panel.inv": "omvormer aan",
+    "panel.over": "overbelasting",
+    "panel.low": "accu laag",
+    "panel.temp": "temperatuur",
+    "nodata": "Geen gegevens", "empty": "Kies de LED-sensoren in de kaarteditor.", "aria": "LED's van de Victron-omvormer",
+    "vebus.t": "VE.Bus-fout · code {code}", "vebus.unknown": "Code niet beschreven in de handleiding.",
+    "vebus.c1": ["Apparaat uitgeschakeld omdat een andere fase in het systeem is uitgeschakeld", "Controleer de uitgevallen fase."],
+    "vebus.c3": ["Niet alle verwachte apparaten gevonden, of er zijn er meer dan verwacht", "Systeem niet correct geconfigureerd: configureer het opnieuw. Controleer de communicatiekabels, schakel alles uit en weer in."],
+    "vebus.c4": ["Geen ander apparaat gedetecteerd", "Controleer de communicatiekabels."], "vebus.c5": ["Overspanning op AC-uitgang", "Controleer de AC-kabels."],
+    "vebus.c10": ["Probleem met de tijdsynchronisatie van het systeem", "Zou bij een correcte installatie niet mogen voorkomen. Controleer de communicatiekabels."],
+    "vebus.c14": ["Apparaat kan geen gegevens verzenden", "Controleer de communicatiekabels (mogelijk kortsluiting)."],
+    "vebus.c17": ["Een van de apparaten heeft de rol van master overgenomen omdat de oorspronkelijke master is uitgevallen", "Controleer het defecte apparaat en de communicatiekabels."],
+    "vebus.c18": ["Overspanning opgetreden", "Controleer de AC-kabels."], "vebus.c22": ["Dit apparaat kan niet als slave functioneren", "Verouderd of ongeschikt model: vervang het."],
+    "vebus.c24": ["Beveiliging van het omschakelsysteem (switch-over) geactiveerd", "Zou bij een correcte installatie niet mogen voorkomen. Schakel alles uit en weer in; als het terugkomt, controleer dan de installatie. Mogelijke oplossing: verhoog de ondergrens van de AC-ingangsspanning naar 210 VAC (fabrieksinstelling is 180 VAC)."],
+    "vebus.c25": ["Firmware-incompatibiliteit: een aangesloten apparaat is niet recent genoeg", "Schakel alles uit, schakel eerst het apparaat met de fout in en daarna de andere één voor één; werk de firmware bij van het laatst ingeschakelde apparaat."],
+    "vebus.c26": ["Interne fout", "Zou niet mogen voorkomen. Schakel alles uit en weer in; neem contact op met Victron als het blijft optreden."],
+    "equalize.t": "Egalisatielading (equalize)", "equalize.d": "“bulk” en “absorption” knipperen samen. Als je de egalisatie niet hebt gestart, is dit een “voltage sense”-fout: de gemeten spanning wijkt meer dan 7 V af van de klemmen, controleer de aansluiting. Het apparaat werkt normaal door.",
+    "tempsens.t": "Temperatuursensor van de accu verdacht", "tempsens.d": "Uiterst onwaarschijnlijke meetwaarde: de sensor is waarschijnlijk defect of verkeerd aangesloten. Het apparaat werkt normaal door.",
+    "bulkprot.t": "Bulkbeveiliging", "bulkprot.d": "De maximale bulktijd (10 u) is overschreden, de lader is gestopt met laden. Controleer de accu's; reset door het apparaat uit en weer in te schakelen.",
+    "okinv.t": "VE.Bus OK-code · kan als omvormer werken", "okinv.d": "Dit apparaat is in orde, maar een ander apparaat in het systeem heeft een fout.",
+    "okchg.t": "VE.Bus OK-code · kan laden", "okchg.d": "Dit apparaat is in orde, maar een ander apparaat in het systeem heeft een fout.",
+    "batsafe.t": "BatterySafe", "batsafe.d": "Het net is aangesloten en de lader staat aan, maar de ingestelde absorptiespanning is nog niet bereikt.",
+    "bulk.t": "Bulklading", "bulk.d": "Het net is aangesloten, de lader zit in de bulkfase.",
+    "absorption.t": "Absorptielading", "absorption.d": "Het net is aangesloten, de lader zit in de absorptiefase.",
+    "float.t": "Floatlading", "float.d": "Het net is aangesloten, de lader houdt de accu op floatspanning.",
+    "invon.t": "Omvormer aan", "invon.d": "De belastingen worden gevoed door de omvormer.",
+    "powerassist.t": "PowerAssist", "powerassist.d": "De belasting overschrijdt de ingestelde maximale ingangsstroom; de omvormer levert de ontbrekende stroom.",
+    "invblink.t": "LED “inverter on” knippert", "invblink.d": "Niet beschreven in de handleiding.",
+    "powercontrol.t": "PowerControl / netsynchronisatie", "powercontrol.d": "“mains on” knippert: de ingangsstroom zit op de ingestelde limiet (laadstroom 0 A) of, zonder uitgangsspanning, weigert het apparaat het net of synchroniseert het.",
+    "mainson.t": "Net aangesloten", "mainson.d": "De lader laadt op dit moment niet.",
+    "overlow.t": "Voorwaarschuwing overbelasting + accu laag", "overlow.d": "De accu is bijna leeg en het nominale vermogen van de omvormer wordt overschreden.",
+    "preripple.t": "Voorwaarschuwing rimpelspanning", "preripple.d": "De rimpelspanning op de accuklemmen is te hoog.",
+    "alarmripple.t": "Alarm rimpelspanning", "alarmripple.d": "De omvormer is uitgeschakeld vanwege te hoge rimpelspanning op de accuklemmen.",
+    "alarmover.t": "Alarm overbelasting", "alarmover.d": "De omvormer is uitgeschakeld: overbelasting of kortsluiting. Verlaag de belasting.",
+    "preover.t": "Voorwaarschuwing overbelasting", "preover.d": "Het nominale vermogen van de omvormer wordt overschreden. Verlaag de belasting.",
+    "alarmlow.t": "Alarm accu laag", "alarmlow.d": "De omvormer is uitgeschakeld: accuspanning te laag. Laad de accu op en controleer de aansluitingen.",
+    "prelow.t": "Voorwaarschuwing accu laag", "prelow.d": "De accuspanning daalt, de accu is bijna leeg.",
+    "alarmtemp.t": "Temperatuuralarm", "alarmtemp.d": "De omvormer is uitgeschakeld: interne temperatuur te hoog. Zorg voor ventilatie of verlaag de belasting.",
+    "pretemp.t": "Voorwaarschuwing temperatuur", "pretemp.d": "De interne temperatuur nadert een kritiek niveau.",
+    "unknown.t": "Onbekende LED-combinatie", "unknown.d": "De combinatie is niet beschreven in de handleiding.",
+    "standby.t": "Apparaat uit / stand-by", "standby.d": "Alle LED's zijn uit.",
+    "al.w": "Waarschuwing: {n}", "al.a": "Alarm: {n}", "an.grid": "Net verloren", "an.dcI": "Hoge DC-stroom", "an.dcV": "Hoge DC-spanning", "an.hiT": "Hoge temperatuur", "an.low": "Accu laag", "an.over": "Overbelasting", "an.phase": "Fasevolgorde", "an.ripple": "Rimpelspanning", "an.tsens": "Temperatuursensor", "an.vsens": "Voltage sense",
+    "ad.grid": "De AC-ingang is verloren: er is geen net.", "ad.dcI": "De DC-stroom (accu) is te hoog.", "ad.dcV": "De DC-spanning (accu) is te hoog.", "ad.phase": "De fasevolgorde van de AC-ingang is onjuist.", "ad.tsens": "De temperatuursensor van de accu meldt een probleem: controleer de sensor en de bekabeling.", "ad.vsens": "De voltage-sense-aansluiting meldt een probleem: controleer de bekabeling.",
+    "ed.alarms": "Alarmen (optioneel)",
+    "e.alGrid": "Alarm: net verloren", "e.alDcI": "Alarm: hoge DC-stroom", "e.alDcV": "Alarm: hoge DC-spanning", "e.alHiT": "Alarm: hoge temperatuur", "e.alLow": "Alarm: accu laag", "e.alOver": "Alarm: overbelasting", "e.alPhase": "Alarm: fasevolgorde", "e.alRipple": "Alarm: rimpelspanning", "e.alTsens": "Alarm: temperatuursensor", "e.alVsens": "Alarm: voltage sense",
+    "ed.layout": "Indeling", "ed.l.full": "Volledig paneel", "ed.l.leds": "Alleen het zwarte LED-venster",
+    "set.title": "Kaartinstellingen", "pop.close": "Sluiten", "set.save": "Opslaan", "set.cancel": "Annuleren", "set.saved": "Opgeslagen", "set.saveerr": "Opslaan mislukt: {e}", "set.nostorage": "Dit dashboard wordt in YAML bewerkt: pas de kaart daar aan.", "set.nowhere": "De kaarteditor kan vanaf hier niet worden geopend.",
+    "ed.detect": "🔍 Entiteiten detecteren", "ed.hint": "Kies de LED-sensoren (toestanden off / on / blinking / blinking_inverted, of getallen 0-3). Detectie zoekt op naam en op de sensoropties.", "ed.found": "{n} entiteiten automatisch ingevuld – controleer ze even.", "ed.none": "Geen nieuwe entiteiten gevonden.",
+    "ed.title": "Titel (optioneel)", "ed.language": "Taal", "ed.auto": "Automatisch (taal van Home Assistant)", "ed.blink": "Knipperfase (seconden)", "ed.model": "Modelnaam", "ed.type": "Typecode (bijv. 48/6k5/100-50)", "ed.acv": "Omvormerspanning (V)", "ed.specs": "Specificatieregel (vrije tekst)", "ed.note": "Notitieregel (vrije tekst)", "ed.entities": "Entiteiten",
+    "e.ledMains": "LED “mains on”", "e.ledBulk": "LED “bulk”", "e.ledAbs": "LED “absorption”", "e.ledFloat": "LED “float”", "e.ledInv": "LED “inverter on”", "e.ledOver": "LED “overload”", "e.ledLow": "LED “low battery”", "e.ledTemp": "LED “temperature”", "e.vebusErr": "VE.Bus-foutcode (optioneel)",
   },
 };
 const langOf = (hass, cfg) => { const w = String((cfg && cfg.language && cfg.language !== "auto" ? cfg.language : (hass && ((hass.locale && hass.locale.language) || hass.language))) || "en").toLowerCase().slice(0, 2); return I18N[w] ? w : "en"; };
