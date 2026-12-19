@@ -1091,10 +1091,12 @@ class VictronMultiplusCard extends HTMLElement {
   _editorDialog(lv, path, stored, lang, note) {
     if (this._dlg) return;
     const t = (k, p) => tr(lang, k, p), clone = (x) => { try { return structuredClone(x); } catch (e) { return JSON.parse(JSON.stringify(x)); } };
-    const body = dlgEl("div", "padding:8px 20px;overflow:auto;flex:1"), cancel = dlgBtn(t("set.cancel")), save = dlgBtn(t("set.save"), true), ed = document.createElement("victron-multiplus-card-editor"); let latest = null;
-    ed.addEventListener("config-changed", (e) => { e.stopPropagation(); latest = e.detail.config; });
+    const body = dlgEl("div", "padding:8px 20px;overflow:auto;flex:1"), cancel = dlgBtn(t("set.cancel")), save = dlgBtn(t("set.save"), true), ed = document.createElement("victron-multiplus-card-editor"); let latest = null, head = null;
+    ed.addEventListener("config-changed", (e) => {   // the dialog texts (title, buttons) follow the language chosen in the editor
+      e.stopPropagation(); latest = e.detail.config; const L = langOf(this._hass, latest); cancel.textContent = tr(L, "set.cancel"); save.textContent = tr(L, "set.save"); if (head) head.textContent = tr(L, "set.title");
+    });
     ed.setConfig(clone(stored)); ed.hass = this._hass; body.appendChild(ed);   // the stored configuration, so the keys of the parent (column...) are kept
-    const close = this._modal(t("set.title"), body, [cancel, save]);
+    const close = this._modal(t("set.title"), body, [cancel, save]); head = this._dlg.firstChild.firstChild;
     cancel.onclick = close;
     save.onclick = async () => {
       if (!latest) return close();
