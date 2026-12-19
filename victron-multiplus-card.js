@@ -22,7 +22,7 @@
  * Texts are translated (en, ro, de, it, es, pt, fr, nl); to add a language copy one block of I18N. The words printed on the unit itself ("charger", "mains on", ...) stay English by default, like on the real panel. Set translate_led_labels: true to translate the LED window.
  */
 (() => {
-const VERSION = "1.0.4";
+const VERSION = "1.0.5";
 
 const ALARMS = [   // id, entity key, config name (Victron MQTT: sensors with the states no_alarm / warning / alarm, one per Alarms/* topic of the VE.Bus device)
   ["grid", "alGrid", "alarm_grid_lost"], ["dcI", "alDcI", "alarm_high_dc_current"], ["dcV", "alDcV", "alarm_high_dc_voltage"], ["hiT", "alHiT", "alarm_high_temperature"], ["low", "alLow", "alarm_low_battery"],
@@ -1086,7 +1086,7 @@ class VictronMultiplusCard extends HTMLElement {
     const head = dlgEl("div", "padding:16px 20px;font-size:18px;font-weight:500;border-bottom:1px solid var(--divider-color,#444)", titleText), f = dlgEl("div", "display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--divider-color,#444)");
     const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }, close = () => { ov.remove(); document.removeEventListener("keydown", onKey, true); this._dlg = null; this._fillPop = null; };
     f.append(...foot); ov.addEventListener("mousedown", (e) => { if (e.target === ov) close(); });
-    box.append(head, body, f); ov.appendChild(box); document.body.appendChild(ov); document.addEventListener("keydown", onKey, true); this._dlg = ov; return close;
+    box.append(head, body, f); ov.appendChild(box); const ha = document.querySelector("home-assistant"); (ha && ha.shadowRoot || document.body).appendChild(ov); document.addEventListener("keydown", onKey, true); this._dlg = ov; return close;
   }
   _editorDialog(lv, path, stored, lang, note) {
     if (this._dlg) return;
@@ -1095,7 +1095,7 @@ class VictronMultiplusCard extends HTMLElement {
     ed.addEventListener("config-changed", (e) => {   // the dialog texts (title, buttons) follow the language chosen in the editor
       e.stopPropagation(); latest = e.detail.config; const L = langOf(this._hass, latest); cancel.textContent = tr(L, "set.cancel"); save.textContent = tr(L, "set.save"); if (head) head.textContent = tr(L, "set.title");
     });
-    ed.setConfig(clone(stored)); ed.hass = this._hass; body.appendChild(ed);   // the stored configuration, so the keys of the parent (column...) are kept
+    ed.hass = this._hass; ed.setConfig(clone(stored)); body.appendChild(ed);   // the stored configuration, so the keys of the parent (column...) are kept
     const close = this._modal(t("set.title"), body, [cancel, save]); head = this._dlg.firstChild.firstChild;
     cancel.onclick = close;
     save.onclick = async () => {
@@ -1183,7 +1183,7 @@ class VictronMultiplusCardEditor extends HTMLElement {
     const sig = JSON.stringify(c); if (sig === this._sig && this._config) return;   // HA echoes our own change back: keep the DOM (and the focus)
     this._sig = sig; this._config = { ...c }; this._ent = { ...DEF, ...normEnt(c.entities) }; this._render();
   }
-  set hass(h) { const first = !this._hass; this._hass = h; if (this._form) { if (!this._fh || Date.now() - this._fh > 120000) { this._fh = Date.now(); this._form.hass = h; } } else if (first && !this._rendering) this._render(); }
+  set hass(h) { const first = !this._hass; this._hass = h; if (this._form) { if (!this._form.hass || !this._fh || Date.now() - this._fh > 120000) { this._fh = Date.now(); this._form.hass = h; } } else if (first && !this._rendering) this._render(); }
   _lang() { return langOf(this._hass, this._config); }
   _emit() {
     const out = { ...this._config }, ent = {}; KEYS.forEach((k) => { if (this._ent[k]) ent[NAMES[k]] = this._ent[k]; });

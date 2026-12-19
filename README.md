@@ -8,7 +8,7 @@ A Home Assistant card that looks like the front of a Victron MultiPlus-II. It ha
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-f28c28?style=flat-square)](https://www.home-assistant.io/integrations/marketplace/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Lovelace%20card-41BDF5?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/github/license/valimaties/victron-multiplus-II-card?style=flat-square)](LICENSE)
-[![Languages](https://img.shields.io/badge/languages-EN%20%7C%20RO%20%7C%20DE%20%7C%20IT%20%7C%20ES%20%7C%20PT%20%7C%20FR%20%7C%20NL-45f50a?style=flat-square)](#-languages)
+[![Languages](https://img.shields.io/badge/languages-multilingual-45f50a?style=flat-square)](#-languages)
 
 <img src="docs/img/hero.png" alt="Victron MultiPlus-II card in Home Assistant" width="720">
 
