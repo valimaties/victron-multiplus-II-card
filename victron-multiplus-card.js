@@ -1086,7 +1086,7 @@ class VictronMultiplusCard extends HTMLElement {
     const head = dlgEl("div", "padding:16px 20px;font-size:18px;font-weight:500;border-bottom:1px solid var(--divider-color,#444)", titleText), f = dlgEl("div", "display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--divider-color,#444)");
     const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }, close = () => { ov.remove(); document.removeEventListener("keydown", onKey, true); this._dlg = null; this._fillPop = null; };
     f.append(...foot); ov.addEventListener("mousedown", (e) => { if (e.target === ov) close(); });
-    box.append(head, body, f); ov.appendChild(box); document.body.appendChild(ov); document.addEventListener("keydown", onKey, true); this._dlg = ov; return close;
+    box.append(head, body, f); ov.appendChild(box); const ha = document.querySelector("home-assistant"); (ha && ha.shadowRoot || document.body).appendChild(ov); document.addEventListener("keydown", onKey, true); this._dlg = ov; return close;
   }
   _editorDialog(lv, path, stored, lang, note) {
     if (this._dlg) return;
