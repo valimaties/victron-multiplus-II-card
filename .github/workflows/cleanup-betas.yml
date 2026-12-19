@@ -1,0 +1,28 @@
+name: Clean up betas
+
+# When a stable release is published, delete the beta pre-releases of the same version (v1.0.5-beta, v1.0.5-beta2...) together with their tags.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    # only for a stable release, never for a pre-release
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the beta releases and tags of this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isPrerelease \
+            --jq ".[] | select(.isPrerelease and (.tagName | startswith(\"${TAG}-beta\"))) | .tagName" |
+          while read -r t; do
+            echo "Deleting $t"
+            gh release delete "$t" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          done
