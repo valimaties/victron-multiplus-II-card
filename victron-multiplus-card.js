@@ -1204,6 +1204,7 @@ class VictronMultiplusCardEditor extends HTMLElement {
       const c = this._config; c.translate_led_labels = d.translate_led_labels === true || d.translate_led_labels === "true" ? true : undefined; c.title = d.title || undefined; c.language = d.language && d.language !== "auto" ? d.language : undefined; c.layout = d.layout === "leds" ? "leds" : undefined; c.led_blink = +d.led_blink > 0 && +d.led_blink !== BLINK ? +d.led_blink : undefined;
       c.inverter_model = d.inverter_model && d.inverter_model !== "MultiPlus-II" ? d.inverter_model : undefined; c.inverter_type = d.inverter_type || undefined; c.ac_voltage = +d.ac_voltage > 0 && +d.ac_voltage !== 230 ? +d.ac_voltage : undefined; c.inverter_specs = d.inverter_specs || undefined; c.inverter_note = d.inverter_note || undefined; KEYS.forEach((k) => { this._ent[k] = d["e_" + k] || ""; });
       this._emit();
+      if (this._lang() !== L) this._render();   // the language changed: redraw the editor so the labels follow at once
     };
     if (customElements.get("ha-form")) {
       const form = document.createElement("ha-form"); this._form = form;
